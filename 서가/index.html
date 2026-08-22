@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>서가 — 나의 독서 기록</title>
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="서가">
+<meta name="theme-color" content="#1c332c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Noto+Serif+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#152420;
+    --surface:#1c332c;
+    --surface2:#20392f;
+    --rail: #3a5147;
+    --parchment:#EFE7D6;
+    --parchment-dim:#c9c0ab;
+    --brass:#C9A24B;
+    --brass-bright:#E4C36B;
+    --rose:#B2564F;
+    --sage:#7C9683;
+    --slate:#5C7A93;
+    --plum:#8A5A78;
+    --shadow: rgba(0,0,0,0.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0; overflow-x:hidden; width:100%;}
+  button, .tab, .book, .viewtoggle button, .cal-chip{ touch-action:manipulation; }
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1f3a30 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #1a2f28 0%, transparent 55%),
+      var(--ink);
+    color:var(--parchment);
+    font-family:'Noto Serif KR', serif;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--brass); color:var(--ink); }
+
+  .app{ max-width:1180px; margin:0 auto; padding:28px 20px 80px; }
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:20px; flex-wrap:wrap;
+    padding-bottom:22px; margin-bottom:22px;
+    border-bottom:1px solid var(--rail);
+    position:relative;
+  }
+  header.top::after{
+    content:""; position:absolute; left:0; right:0; bottom:-3px; height:3px;
+    background: linear-gradient(90deg, transparent, var(--brass) 15%, var(--brass) 85%, transparent);
+    opacity:.55;
+  }
+  .brand{ display:flex; flex-direction:column; gap:4px; }
+  .brand .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.24em;
+    color:var(--brass); text-transform:uppercase;
+  }
+  .brand h1{
+    font-family:'Fraunces', serif; font-weight:700; font-size:40px; margin:0;
+    letter-spacing:-0.01em; color:var(--parchment);
+  }
+  .brand .sub{ color:var(--parchment-dim); font-size:14px; margin-top:2px; }
+
+  .stat-rail{ display:flex; gap:22px; }
+  .stat{ text-align:right; }
+  .stat .n{ font-family:'JetBrains Mono',monospace; font-size:26px; color:var(--brass-bright); line-height:1; }
+  .stat .l{ font-size:11px; color:var(--parchment-dim); letter-spacing:.08em; margin-top:4px; }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    flex-wrap:wrap; margin-bottom:22px;
+  }
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tab{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:.03em;
+    padding:8px 14px; border-radius:3px; cursor:pointer; user-select:none;
+    background:transparent; color:var(--parchment-dim); border:1px solid transparent;
+    transition: all .15s ease;
+  }
+  .tab:hover{ color:var(--parchment); border-color:var(--rail); }
+  .tab.active{ background:var(--surface2); color:var(--brass-bright); border-color:var(--brass); }
+
+  .right-controls{ display:flex; gap:10px; align-items:center; }
+  input.search{
+    background:var(--surface); border:1px solid var(--rail); color:var(--parchment);
+    padding:9px 12px; border-radius:3px; font-family:'Noto Serif KR',serif; font-size:13.5px;
+    width:180px; outline:none;
+  }
+  input.search:focus{ border-color:var(--brass); }
+  .viewtoggle{ display:flex; border:1px solid var(--rail); border-radius:3px; overflow:hidden; }
+  .viewtoggle button{
+    background:var(--surface); color:var(--parchment-dim); border:none; padding:9px 13px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; cursor:pointer;
+  }
+  .viewtoggle button.active{ background:var(--brass); color:var(--ink); }
+  .btn-add{
+    background:var(--brass); color:var(--ink); border:none; padding:9px 16px; border-radius:3px;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:600; cursor:pointer;
+    letter-spacing:.02em;
+  }
+  .btn-add:hover{ background:var(--brass-bright); }
+
+  /* ---------- Shelves ---------- */
+  .shelf-section{ margin-bottom:6px; }
+  .shelf-title{
+    display:flex; align-items:center; gap:10px; margin:26px 0 14px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--parchment-dim);
+  }
+  .shelf-title .count{ color:var(--brass); }
+  .shelf-title::after{ content:""; flex:1; height:1px; background:var(--rail); }
+
+  .shelf{
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 10px;
+    padding:16px 14px 22px;
+    background: linear-gradient(180deg, transparent 84%, rgba(0,0,0,.28) 84%, rgba(0,0,0,.28) 100%);
+    border-bottom: 6px solid #6b4a30;
+    border-radius:2px;
+    box-shadow: 0 10px 18px -12px var(--shadow);
+    position:relative;
+  }
+  .shelf::before{
+    content:""; position:absolute; left:0; right:0; bottom:-6px; height:6px;
+    background: linear-gradient(90deg,#4a3220,#6b4a30 20%,#7a5637 50%,#6b4a30 80%,#4a3220);
+  }
+  .empty-shelf{ color:var(--parchment-dim); font-size:13px; padding:6px 4px 18px; font-style:italic; }
+
+  .book{
+    width:96px; cursor:pointer; position:relative;
+    transition: transform .15s ease;
+  }
+  .book:hover{ transform: translateY(-5px); }
+  .book .cover{
+    width:96px; height:140px; border-radius:2px 4px 4px 2px;
+    box-shadow: -2px 3px 0 rgba(0,0,0,.25), 0 6px 10px -4px var(--shadow);
+    position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border-left:4px solid rgba(0,0,0,.22);
+  }
+  .book .cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .book .cover .spine-title{
+    font-family:'Fraunces', serif; font-weight:600; font-size:12.5px; line-height:1.25;
+    color:rgba(255,255,255,.94); text-align:center; padding:10px 8px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  .book .badge{
+    position:absolute; top:5px; right:5px; width:9px; height:9px; border-radius:50%;
+    box-shadow:0 0 0 2px rgba(0,0,0,.25);
+  }
+  .badge.reading{ background:var(--brass-bright); }
+  .badge.read{ background:var(--sage); }
+  .book .cap{ margin-top:8px; font-size:11.5px; color:var(--parchment-dim); text-align:center; line-height:1.3; }
+  .book .cap .t{ color:var(--parchment); display:block; }
+  .book .progress-bar{
+    height:3px; background:var(--rail); border-radius:2px; margin-top:6px; overflow:hidden;
+  }
+  .book .progress-bar i{ display:block; height:100%; background:var(--brass); }
+
+  /* ---------- Calendar ---------- */
+  .cal-wrap{ margin-top:8px; }
+  .cal-nav{ display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:18px; }
+  .cal-nav button{
+    background:var(--surface); border:1px solid var(--rail); color:var(--brass);
+    width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px;
+  }
+  .cal-nav .label{ font-family:'Fraunces',serif; font-size:22px; font-weight:600; min-width:150px; text-align:center; }
+  .cal-grid{
+    display:grid; grid-template-columns:repeat(7,1fr); gap:6px;
+  }
+  .cal-dow{ text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--parchment-dim); padding-bottom:6px; letter-spacing:.08em;}
+  .cal-cell{
+    min-height:96px; background:var(--surface); border:1px solid var(--rail); border-radius:4px;
+    padding:6px; display:flex; flex-direction:column; gap:3px;
+  }
+  .cal-cell.pad{ background:transparent; border-color:transparent; }
+  .cal-cell.today{ border-color:var(--brass); box-shadow:0 0 0 1px var(--brass) inset; }
+  .cal-daynum{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--parchment-dim); }
+  .cal-chip{
+    font-size:10.5px; padding:2px 5px; border-radius:3px; color:var(--ink); font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;
+  }
+  .cal-chip.start{ border-left:3px solid var(--ink); }
+  .cal-more{ font-size:10px; color:var(--parchment-dim); font-family:'JetBrains Mono',monospace; }
+  .cal-empty-note{ text-align:center; color:var(--parchment-dim); font-size:13px; margin-top:30px; font-style:italic; }
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(8,14,12,.72); backdrop-filter: blur(2px);
+    display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal{
+    background:var(--surface); border:1px solid var(--rail); border-radius:6px;
+    width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+  }
+  .modal-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:18px 22px; border-bottom:1px solid var(--rail);
+  }
+  .modal-head h2{ font-family:'Fraunces',serif; font-size:21px; margin:0; font-weight:600; }
+  .modal-close{ background:none; border:none; color:var(--parchment-dim); font-size:20px; cursor:pointer; line-height:1; }
+  .modal-close:hover{ color:var(--brass); }
+  .modal-body{ padding:20px 22px 24px; display:flex; flex-direction:column; gap:16px; }
+
+  .field label{ display:block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em;
+    color:var(--parchment-dim); text-transform:uppercase; margin-bottom:6px; }
+  .field input[type=text], .field input[type=number], .field input[type=date], .field textarea{
+    width:100%; background:var(--ink); border:1px solid var(--rail); color:var(--parchment);
+    padding:10px 11px; border-radius:3px; font-family:'Noto Serif KR',serif; font-size:14px; outline:none;
+  }
+  .field input:focus, .field textarea:focus{ border-color:var(--brass); }
+  .field textarea{ min-height:90px; resize:vertical; font-family:'Noto Serif KR',serif; line-height:1.55; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .detail-top{ display:flex; gap:16px; }
+  .detail-cover{ width:104px; height:152px; flex:none; border-radius:2px 4px 4px 2px; overflow:hidden;
+    box-shadow:-2px 3px 0 rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; position:relative;}
+  .detail-cover img{ width:100%; height:100%; object-fit:cover; }
+  .detail-cover .spine-title{ font-family:'Fraunces',serif; font-weight:600; font-size:13px; text-align:center; padding:10px 8px; color:rgba(255,255,255,.94); text-shadow:0 1px 2px rgba(0,0,0,.3);}
+  .file-btn{
+    display:inline-block; margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--brass); cursor:pointer; border:1px dashed var(--rail); padding:6px 8px; border-radius:3px; text-align:center;
+  }
+  .file-btn:hover{ border-color:var(--brass); }
+
+  .status-pill{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; padding:3px 9px;
+    border-radius:20px; letter-spacing:.03em;
+  }
+  .status-pill.unread{ background:rgba(124,150,131,.18); color:var(--sage); }
+  .status-pill.reading{ background:rgba(228,195,107,.16); color:var(--brass-bright); }
+  .status-pill.read{ background:rgba(138,90,120,.2); color:#cf9cbc; }
+
+  .progress-row{ display:flex; align-items:center; gap:10px; }
+  .progress-track{ flex:1; height:8px; background:var(--ink); border-radius:6px; overflow:hidden; border:1px solid var(--rail); }
+  .progress-track i{ display:block; height:100%; background:linear-gradient(90deg,var(--brass),var(--brass-bright)); }
+  .progress-num{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--parchment-dim); min-width:66px; text-align:right; }
+
+  .duration-note{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--brass-bright);
+    background:rgba(201,162,75,.1); border:1px solid rgba(201,162,75,.35); padding:8px 10px; border-radius:4px;
+  }
+
+  .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; padding:9px 14px; border-radius:3px;
+    cursor:pointer; border:1px solid var(--rail); background:transparent; color:var(--parchment);
+  }
+  .btn:hover{ border-color:var(--brass); color:var(--brass-bright); }
+  .btn.primary{ background:var(--brass); color:var(--ink); border-color:var(--brass); font-weight:600; }
+  .btn.primary:hover{ background:var(--brass-bright); }
+  .btn.danger{ color:var(--rose); border-color:rgba(178,86,79,.4); }
+  .btn.danger:hover{ background:rgba(178,86,79,.14); border-color:var(--rose); }
+  .btn.small{ padding:6px 10px; font-size:11.5px; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--surface2); border:1px solid var(--brass); color:var(--parchment);
+    padding:10px 18px; border-radius:4px; font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    z-index:80; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(-4px); }
+
+  .loading-note{ text-align:center; padding:60px 0; color:var(--parchment-dim); font-family:'JetBrains Mono',monospace; font-size:13px; }
+
+  /* ---------- Mobile (iOS/Android) ---------- */
+  @media (max-width:700px){
+    .app{
+      padding:16px 14px 60px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+      padding-bottom: max(60px, env(safe-area-inset-bottom));
+    }
+
+    header.top{
+      flex-direction:column; align-items:flex-start; gap:12px;
+      padding-bottom:16px; margin-bottom:16px;
+    }
+    .brand h1{ font-size:28px; }
+    .brand .sub{ font-size:12.5px; }
+    .stat-rail{ width:100%; justify-content:space-between; gap:8px; }
+    .stat{ text-align:left; }
+    .stat .n{ font-size:20px; }
+    .stat .l{ font-size:10px; }
+
+    .controls{ flex-direction:column; align-items:stretch; gap:10px; margin-bottom:16px; }
+    .tabs{
+      flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+      scrollbar-width:none; padding-bottom:2px;
+    }
+    .tabs::-webkit-scrollbar{ display:none; }
+    .tab{ flex:none; white-space:nowrap; padding:9px 14px; }
+
+    .right-controls{ flex-wrap:wrap; gap:8px; }
+    input.search{ flex:1 1 100%; width:auto; font-size:16px; padding:11px 12px; }
+    .viewtoggle{ flex:1 1 auto; }
+    .viewtoggle button{ flex:1; padding:10px 8px; font-size:12px; }
+    .btn-add{ flex:1 1 auto; padding:10px 14px; font-size:12px; }
+    #settingsBtn{ flex:none; padding:10px 12px; }
+
+    .shelf{ gap:14px 8px; padding:14px 10px 18px; }
+    .book{ width:calc((100% - 16px)/3); min-width:78px; }
+    .book .cover{ width:100%; height:0; padding-bottom:146%; position:relative; }
+    .book .cover .spine-title{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+    .book .cover img{ position:absolute; inset:0; }
+    .book .badge{ z-index:2; }
+    .book .cap{ font-size:11px; }
+
+    .cal-nav{ gap:10px; margin-bottom:12px; }
+    .cal-nav .label{ font-size:18px; min-width:120px; }
+    .cal-grid{ gap:4px; }
+    .cal-dow{ font-size:9.5px; padding-bottom:4px; }
+    .cal-cell{ min-height:58px; padding:4px; gap:2px; }
+    .cal-daynum{ font-size:10px; }
+    .cal-chip{ font-size:9px; padding:1.5px 4px; }
+    .cal-more{ font-size:9px; }
+
+    .overlay{ padding:0; align-items:flex-end; }
+    .modal{ max-width:100%; max-height:92vh; border-radius:14px 14px 0 0;
+      padding-bottom: env(safe-area-inset-bottom); }
+    .modal-head{ padding:16px 18px; }
+    .modal-head h2{ font-size:18px; }
+    .modal-body{ padding:16px 18px 20px; gap:14px; }
+    .field input[type=text], .field input[type=number], .field input[type=date], .field textarea{
+      font-size:16px; padding:11px 12px;
+    }
+    .row2{ grid-template-columns:1fr; }
+    .detail-top{ gap:12px; }
+    .detail-cover{ width:88px; height:128px; }
+    .modal-actions{ gap:8px; }
+    .btn{ padding:10px 14px; font-size:12.5px; }
+  }
+
+  /* ---------- Small phones (iPhone SE / mini and similar, <380px) ---------- */
+  @media (max-width:380px){
+    .brand h1{ font-size:24px; }
+    .stat-rail{ flex-wrap:wrap; row-gap:10px; }
+    .stat{ flex:1 1 40%; text-align:left; }
+    .book{ width:calc((100% - 16px)/3); min-width:70px; }
+    .book .cap{ font-size:10.5px; }
+    .cal-cell{ min-height:48px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading-note">서가를 정리하는 중…</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SEED_BOOKS=[
+[1,'에드거 앨런 포 단편집',false],
+[2,'청소년을 위한 처음 경제학',false],
+[3,'사슴',false],
+[4,'마테오 팔코네',false],
+[5,'젊은 시인에게 보내는 편지',false],
+[6,'날개',true],
+[7,'이상 작품집',true],
+[8,'예언자',false],
+[9,'첫 여름, 완주',true],
+[10,'첫사랑',false],
+[11,'이방인',true],
+[12,'제자벨',false],
+[13,'과학혁명의 구조',false],
+[14,'어떤 날들',false],
+[15,'제자벨',false],
+[16,'자기만의 방',false],
+[17,'수레바퀴 아래서',false],
+[18,'설득',false],
+[19,'야간비행',true],
+[20,'광란의 일요일',false],
+[21,'하늘과 바람과 별과 시(詩)',true],
+[22,'봄•봄',true],
+[23,'멋진 징조들',false],
+[24,'천 개의 파랑',true],
+[25,'내 삶에 예술을 들일 때, 니체',false],
+[26,'클로드 코드 마스터',false],
+[27,'리버보이',true],
+[28,'제인 오스틴 소사이어티',false],
+[29,'오만과 편견',true],
+[30,'거울 나라의 앨리스',true],
+[31,'아노말리',false],
+[32,'한밤의 아이들',false],
+[33,'바람의 그림자',false],
+[34,'긴긴밤',true],
+[35,'사랑에 관하여',false],
+[36,'톨스토이 단편선',false],
+[37,'나의 라임 오렌지 나무',false],
+[38,'온 마음을 다해 디저트',true],
+[39,'더 이상 도토리는 없다',false],
+[40,'당신의 안녕',false],
+[41,'스윗솔티',true],
+[42,'연옥당',true],
+[43,'알렉산드리아 사중주-저스틴',false],
+[44,'알렉산드리아 사중주-발타자르',false],
+[45,'알렉산드리아 사중주-마운트올리브',false],
+[46,'알렉산드리아 사중주-클레어',false],
+[47,'크림의 무게를 재는 방법',false],
+[48,'소설보다 봄 2026',false],
+[49,'옆사람',false],
+[50,'설명충 박멸기',false],
+[51,'유골에 대한 기이한 취향',false],
+[52,'시체 한 구가 더 있다',false],
+[53,'장미의 이름',false],
+[54,'제 0호',false],
+[55,'번역한다는 것',false],
+[56,'뜨거운 피',false],
+[57,'무도회',true],
+[58,'실크 스타킹 한 켤레',false],
+[59,'제인의 임무',false],
+[60,'반마취 상태',false],
+[61,'버너 자매',false],
+[62,'이선 프롬',true],
+[63,'환락의 집',false],
+[64,'여름',false],
+[65,'순수의 시대',false],
+[66,'암초',false],
+[67,'그 지방의 관습',false],
+[68,'이디스 워튼의 환상 이야기',true],
+[69,'올드 뉴욕',false],
+[70,'사평역에서',false],
+[71,'징구/로마의 열병/다른 두 사람',true],
+[72,'한 시간 사이에 일어난 일/최면/아내의 편지',false],
+[73,'파리에서의 정사/쥘 삼촌/아버지/몽생미셸의 전설',false],
+[74,'파과',true],
+[75,'너의 유토피아',false],
+[76,'날개 환상통',false],
+[77,'레 미제라블',false],
+[78,'파리의 노트르담',false],
+[79,'웃는 남자',true],
+[80,'어린 왕자',true],
+[81,'데미안',true],
+[82,'매디슨 카운티의 다리',false],
+[83,'크리스마스 캐롤',true],
+[84,'두 도시 이야기',false],
+[85,'머그비 교차로',false],
+[86,'픽윅 클럽 여행기',false],
+[87,'오래된 골동품 상점',false],
+[88,'링컨차를 타는 변호사',false],
+[89,'아메리칸 프로메테우스',true],
+[90,'물고기는 존재하지 않는다',true],
+[91,'이처럼 사소한 것들',false],
+[92,'내 이름은 빨강',false],
+[93,'시가 나에게 살라고 한다',true],
+[94,'질문의 책',false],
+[95,'너를 닫을 때 나는 삶을 연다',false],
+[96,'청록집',false],
+[97,'영랑 시집',false],
+[98,'정지용 시집',false],
+[99,'육사 시집',true],
+[100,'님의 침묵',false],
+[101,'뉴욕 3부작',false],
+[102,'셰익스피어 4대 비극',false],
+[103,'모비 딕',false],
+[104,'슬리피 할로우',false],
+[105,'오렌지주를 증류하는 사람들',false],
+[106,'어느 사형에 관한 기록',false],
+[107,'시지프 신화',false],
+[108,'타임 셸터',false],
+[109,'향수',false],
+[110,'그래픽 노블 돈 키호테',true],
+[111,'창발의 시대',false],
+[112,'1913년 세기의 여름',false],
+[113,'지리의 힘',false],
+[114,'최소한의 한국사',true],
+[115,'조선왕조실록',false],
+[116,'하멜 표류기',false],
+[117,'난중일기',false],
+[118,'안중근 재판정 참관기',true],
+[119,'단어로 읽는 5분 세계사',false],
+[120,'단어로 읽는 5분 한국사',false],
+[121,'정재승의 과학 콘서트',false],
+[122,'아내를 모자로 착각한 남자',true],
+[123,'생각하는 기계',false],
+[124,'AI는 세상을 어떻게 바꾸는가',false],
+[125,'AI 지식',false],
+[126,'셜록 홈즈 대표 단편선',false],
+[127,'삼나무 관',false],
+[128,'3막의 비극',true],
+[129,'끝없는 밤',false],
+[130,'비뚤어진 집',false],
+[131,'커튼',false],
+[132,'애크로이드 살인사건',true],
+[133,'스타일즈 저택의 죽음',true],
+[134,'나일강의 죽음',true],
+[135,'그리고 아무도 없었다',true],
+[136,'오리엔트 특급살인',true],
+[137,'ABC 살인사건',true],
+[138,'0시를 향하여',true],
+[139,'누명',false],
+[140,'주머니 속의 호밀',false],
+[141,'예고 살인',true],
+[142,'히코리 디코리 살인',true],
+[143,'애국 살인',false],
+[144,'화요일 클럽의 살인',false],
+[145,'모든 것을 기억하는 남자',false],
+[146,'고요한 돈 강',false],
+[147,'아Q정전/아침 꽃을 저녁에 줍다',false],
+[148,'분노의 포도/생쥐와 인간',false],
+[149,'몬테크리스토 백작',false],
+[150,'바람과 함께 사라지다',false],
+[151,'백년의 고독',false],
+[152,'호밀밭의 파수꾼',false],
+[153,'죄와 벌',false],
+[154,'인간의 굴레',false],
+[155,'달과 6펜스/과자와 맥주',false],
+[156,'전쟁과 평화',false],
+[157,'오네긴/대위의 딸/스페이드 여왕',false],
+[158,'좁은 문/전원교향악/지상의 양식',false],
+[159,'인형의 집/유령/민중의 적/들오리',false],
+[160,'매력적인 악당들 디즈니 빌런 아트북',true],
+[161,'세계 대표 단편 문학선 1',false],
+[162,'세계 괴기소설 걸작선 1',false],
+[163,'세계 서스펜스 명작여행',false],
+[164,'10대를 위한 나의 문화유산답사기 1신라',true],
+[165,'10대를 위한 나의 문화유산답사기 2백제',true],
+[166,'인구는 미래를 어떻게 바꾸는가',false],
+[167,'무엇이 옳은가',false],
+[168,'정의란 무엇인가',true],
+[169,'공정하다는 착각',true],
+[170,'우리에겐 논쟁이 필요하다',false],
+[171,'시대예보-핵개인의 시대',false],
+[172,'엔드 오브 타임',false],
+[173,'코스모스',false],
+[174,'떨림과 울림',true],
+[175,'종의 기원',false],
+[176,'인류의 기원',false],
+[177,'자연의 패턴',false],
+[178,'이기적 유전자',false],
+[179,'동물농장',true],
+[180,'1984',true],
+[181,'바람의 열두 방향',false],
+[182,'멋진 신세계',true],
+[183,'프랑켄슈타인',true],
+[184,'더 어션 테일즈 2',true],
+[185,'기니피그의 뱃살을 함부로 만지지 말라',false],
+[186,'기억 전달자',true],
+[187,'별을 헤아리며',false],
+[188,'동급생',true],
+[189,'나이트',true],
+[190,'소년이 온다',true],
+[191,'작별하지 않는다',true],
+[192,'어쩌면 잊혀졌을 풍경',false],
+[193,'변신•시골의사',false],
+[194,'외투',false],
+[195,'카라마조프가의 형제들',false],
+[196,'내가 죽어 누워 있을 때',false],
+[197,'디 에센셜 어니스트 헤밍웨이',false],
+[198,'모파상 단편선',false],
+[199,'페스트',false],
+[200,'벤자민 버튼의 시간은 거꾸로 간다',false],
+[201,'위대한 개츠비',true],
+[202,'오발탄',false],
+[203,'그 많던 싱아는 누가 다 먹었을까',false],
+[204,'노란집',false],
+[205,'자전거 도둑',true],
+[206,'흰종이 수염',true],
+[207,'돌다리',false],
+[208,'메밀꽃 필 무렵',false],
+[209,'아우를 위하여',false],
+[210,'철도원 삼대',false],
+[211,'난장이가 쏘아올린 작은 공',true],
+[212,'완장',false],
+[213,'자음과 모음과 마음들',true],
+[214,'맡겨진 소녀',true],
+[215,'행성어 서점',true],
+[216,'방금 떠나온 세계',true],
+[217,'일뤼미나쉬옹',false],
+[218,'영원 금지 소년 금지 천사 금지',false],
+[219,'스토너',true],
+[220,'이끼숲',true],
+[221,'나를 보내지 마',true],
+[222,'사라진 것들',false],
+[223,'빛과 물질에 대한 이론',false],
+[224,'우리가 세상을 이해하길 멈출 때',false],
+[225,'소년과 여우와 두더지와 말',true],
+[226,'제인 에어',false],
+[227,'폭풍의 언덕',false],
+[228,'마구 눌러 새로고침',false],
+[229,'위저드 베이커리',true],
+[230,'유원',true],
+[231,'그래픽 노블 빨강머리 앤',true],
+[232,'빨강머리 앤',true],
+[233,'작은 아씨들',true],
+[234,'H마트에서 울다',false],
+[235,'사라진 서점',false],
+[236,'마지막 증명',true],
+[237,'모든 사람에 대한 이론',true],
+[238,'여자들의 왕',true],
+[239,'흐르는 강물처럼',true],
+[240,'딕테',false],
+[241,'아트풀',false],
+[242,'희랍어 시간',true],
+[243,'아주 편안한 죽음',false],
+[244,'유령의 마음으로',false],
+[245,'아르고호의 선원들',false],
+[246,'좀머 씨 이야기',false],
+[247,'캡틴 블루베어의 13과 1/2 삶',false],
+[248,'모모',true],
+[249,'진주색 물감',false],
+[250,'라스트 굿 맨',false],
+[251,'그림형제 동화전집',false],
+[252,'옛이야기의 힘',true],
+[253,'천일야화',true],
+[254,'플루타르코스 영웅전',false],
+[255,'오뒷세이아',false],
+[256,'일리아스',false],
+[257,'성경',false],
+[258,'북유럽 신화',true],
+[259,'신비한 동물사전',false],
+[260,'음유시인 비들 이야기',true],
+[261,'나의 돈키호테',false],
+[262,'손바닥 헌법책',false],
+[263,'몰락',false],
+[264,'어션 테일즈 1',false],
+[265,'어션 테일즈 2',true],
+[266,'어션 테일즈 3',false],
+[267,'어션 테일즈 4',false],
+[268,'어션 테일즈 5',false],
+[269,'레베카',false],
+[270,'단순한 진심',false],
+[271,'아무튼, 인터뷰',true],
+[272,'크게 그린 사람',false],
+[273,'공감의 시대',true],
+[274,'그림자를 판 사나이',true],
+[275,'파우스트',false],
+[276,'트러스트',true],
+[277,'내가 행복한 이유',false],
+[278,'빛과 멜로디',false],
+[279,'연루됨',false],
+[280,'바닷속의 산',false],
+[281,'멜론은 어쩌다',false],
+[282,'안창호',false],
+[283,'우리가 열 번을 나고 죽을 때',false],
+[284,'나를 지켜줘 아니면 나를 죽여줘',false],
+[285,'안녕이라 그랬어',false],
+[286,'비바레리뇽 고원',false],
+[287,'확률의 무덤',false],
+[288,'퍼즐 바디',false],
+[289,'봄볕 아래에서',true],
+[290,'여름 언덕에서',false],
+[291,'가을빛 속으로',false],
+[292,'겨울 숲 사이로',false],
+[293,'프로젝트 헤일메리',false],
+[294,'쥬디 할머니',false],
+[295,'약속의 세대',false],
+[296,'아무도 오지 않는 곳에서',false],
+[297,'대온실 수리 보고서',true],
+[298,"The hitchhiker's guide to the galaxy",false],
+[299,'The Lion, The Witch and The Wardrobe',false],
+[300,"Harry Potter and the Philosopher's Stone",false],
+[301,'Harry Potter and the Chamber of Secrets',false],
+[302,'Harry Potter and the Prisoner of Azkaban',false],
+[303,'Harry Potter and the Goblet of Fire',false],
+[304,'Harry Potter and the Order of the Phoenix',false],
+[305,'Harry Potter and the Half-Blood Prince',false],
+[306,'Harry Potter and the Deathly Hallows',false],
+[307,'Where the Crawdads Sing',false],
+[308,'The Catcher in the Rye',false],
+[309,'Dead Poets Society',false],
+[310,'Antarctica',false],
+[311,'Jane Eyre',false],
+[312,'The Great Gatsby',false],
+[313,'The Graveyard Book',false],
+[314,'Matilda',false],
+[315,'Charlie and the Chocolate Factory',false],
+[316,'Wicked:the Life and Time of the Wicked Witch of the West',false],
+[317,'Wicked:Son of a Witch',false],
+[318,'Reunion',false],
+[319,'The Diary of a Young Girl',false],
+[320,'To Kill a Mockingbird',false],
+[321,'Frankenstein',false],
+[322,'The Art of Inside Out',false],
+[323,'The Art of Frozen 2',false],
+[324,'Flowers for Algernon',false],
+[325,'The Giver',false],
+[326,'13 Reasons Why',false],
+[327,'The Cinderella Murder',false],
+[328,'The Secret History',false],
+[329,'Kidnapped',false],
+[330,'The Complete Tales&Poems of Edgar Allan Poe',false],
+[331,'Quarterlife',false],
+[332,'Alexander Hamilton',false],
+[333,'Good Omens',false],
+[334,'Flipped',false],
+[335,"Alice's Adventure in Wonderland and Through the Looking-Glass",false],
+[336,'Selected Short Stories Edgar Allan Poe',false],
+[337,'Message',false],
+[338,'The Strange Case of Dr. Jekyll and Mr. Hyde',false],
+[339,'The Witch and Other Stories',false],
+[340,"What money can't buy",false]
+];
+
+const COLOR_PALETTE = ['#7C9683','#B2564F','#5C7A93','#8A5A78','#C9A24B','#4F7A6B','#9C6B3E','#6B5B95','#A65A5A','#3E7C7C','#8C7B4A','#5A6B8A'];
+
+function hashStr(s){
+  let h=0;
+  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; }
+  return Math.abs(h);
+}
+
+let books = [];
+let currentTab = 'all';
+let currentView = 'shelf';
+let searchQuery = '';
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+const coverCache = {};
+
+const app = document.getElementById('app');
+const toastEl = document.getElementById('toast');
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), 2200);
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function daysBetween(a,b){
+  const d1 = new Date(a+'T00:00:00');
+  const d2 = new Date(b+'T00:00:00');
+  return Math.round((d2-d1)/86400000)+1;
+}
+
+/* ---------------- Google Sheets backend (Apps Script Web App) ---------------- */
+
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxgLLPFgPLLjY6nq1oS_F5sU4GsAc0oBEUfYpGWh4fIMHkLf7fn_u7eNu2G9qHhcjLwYg/exec';
+let API_URL = localStorage.getItem('sheetApiUrl') || DEFAULT_API_URL;
+
+function setApiUrl(url){
+  API_URL = url.trim();
+  localStorage.setItem('sheetApiUrl', API_URL);
+}
+
+function fetchWithTimeout(url, options, ms){
+  const controller = new AbortController();
+  const t = setTimeout(()=>controller.abort(), ms || 20000);
+  return fetch(url, {...(options||{}), signal:controller.signal}).finally(()=>clearTimeout(t));
+}
+
+async function apiGet(params){
+  const url = new URL(API_URL);
+  Object.entries(params||{}).forEach(([k,v])=>url.searchParams.set(k,v));
+  let res;
+  try{
+    res = await fetchWithTimeout(url.toString());
+  }catch(e){
+    throw new Error('네트워크 요청 자체가 실패했습니다 (인터넷 연결 또는 URL을 확인하세요).');
+  }
+  const text = await res.text();
+  if(!res.ok) throw new Error('서버가 오류를 반환했습니다: HTTP '+res.status);
+  try{
+    return JSON.parse(text);
+  }catch(e){
+    throw new Error('응답이 JSON 형식이 아닙니다. Apps Script 배포 설정(실행할 사용자: 나 / 액세스: 모든 사용자, /exec 주소인지)을 확인하세요. 응답 시작 부분: '+text.slice(0,120));
+  }
+}
+
+async function apiPost(payload){
+  let res;
+  try{
+    res = await fetchWithTimeout(API_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    }, 20000);
+  }catch(e){
+    throw new Error('네트워크 요청 자체가 실패했습니다 (인터넷 연결 또는 URL을 확인하세요).');
+  }
+  const text = await res.text();
+  if(!res.ok) throw new Error('서버가 오류를 반환했습니다: HTTP '+res.status);
+  try{
+    return JSON.parse(text);
+  }catch(e){
+    throw new Error('응답이 JSON 형식이 아닙니다. Apps Script 배포 설정을 확인하세요. 응답 시작 부분: '+text.slice(0,120));
+  }
+}
+
+async function saveBooks(){
+  const slim = books.map(b=>({
+    id:b.id, num:b.num, title:b.title, status:b.status, startDate:b.startDate||'',
+    endDate:b.endDate||'', review:b.review||'', pageCount:b.pageCount||'',
+    currentPage:b.currentPage||0, colorIndex:b.colorIndex, hasCover:!!b.hasCover
+  }));
+  await apiPost({ action:'saveBooks', books: slim });
+}
+
+async function seedMissingBooks(){
+  const existingTitles = new Set(books.map(b=>b.title.trim()));
+  let added = 0;
+  SEED_BOOKS.forEach(([num,title,read])=>{
+    if(existingTitles.has(title.trim())) return;
+    books.push({
+      id:'b'+num+'_'+Date.now().toString(36)+added,
+      num, title,
+      status: read ? 'read' : 'unread',
+      startDate:'', endDate:'', review:'',
+      pageCount:null, currentPage:0,
+      colorIndex: hashStr(title+num) % COLOR_PALETTE.length,
+      hasCover:false
+    });
+    existingTitles.add(title.trim());
+    added++;
+  });
+  if(added>0) await saveBooks();
+  return added;
+}
+
+// Google Sheets sometimes hands back numeric-looking cells (e.g. a book titled
+// "1984") as JS numbers instead of strings. Any code downstream that assumes
+// b.title/b.id/etc. are strings (escapeHtml, .toLowerCase(), .replace(), …)
+// would throw on those rows — and because that throw happens partway through
+// an Array.map() while building the shelf HTML, it silently blanks out the
+// *entire* section that book belongs to (counts still look right because
+// those are computed separately with plain .filter().length). Coercing every
+// text field to a real string here, once, up front, prevents that class of
+// bug regardless of what the backend sends back.
+function normalizeBook(b){
+  return {
+    ...b,
+    id: String(b.id ?? ''),
+    title: String(b.title ?? '(제목 없음)'),
+    status: (b.status==='reading' || b.status==='read') ? b.status : 'unread',
+    startDate: b.startDate == null ? '' : String(b.startDate),
+    endDate: b.endDate == null ? '' : String(b.endDate),
+    review: b.review == null ? '' : String(b.review),
+    pageCount: b.pageCount === '' || b.pageCount === null || b.pageCount === undefined ? null : Number(b.pageCount),
+    currentPage: Number(b.currentPage)||0,
+    colorIndex: Number(b.colorIndex)||0,
+    num: Number(b.num)||0,
+    hasCover: !!b.hasCover
+  };
+}
+
+async function loadBooks(){
+  const data = await apiGet({});
+  const remote = data.books || [];
+  if(remote.length){
+    books = remote.map(normalizeBook);
+    return;
+  }
+  // sheet is empty — seed it with the initial library
+  books = SEED_BOOKS.map(([num,title,read])=>({
+    id:'b'+num,
+    num, title,
+    status: read ? 'read' : 'unread',
+    startDate:'', endDate:'', review:'',
+    pageCount:null, currentPage:0,
+    colorIndex: hashStr(title+num) % COLOR_PALETTE.length,
+    hasCover:false
+  }));
+  await saveBooks();
+}
+
+async function getCover(id){
+  if(coverCache[id]) return coverCache[id];
+  try{
+    const data = await apiGet({ action:'getCover', id });
+    if(data.dataUrl) coverCache[id] = data.dataUrl;
+    return data.dataUrl || null;
+  }catch(e){ return null; }
+}
+
+async function saveCover(id, dataUrl){
+  await apiPost({ action:'saveCover', id, dataUrl });
+}
+
+async function deleteCoverRemote(id){
+  try{ await apiPost({ action:'deleteCover', id }); }catch(e){}
+}
+
+function newId(){
+  return 'b_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+}
+
+/* ---------------- render root ---------------- */
+
+function render(){
+  const stats = {
+    total: books.length,
+    reading: books.filter(b=>b.status==='reading').length,
+    read: books.filter(b=>b.status==='read').length,
+    unread: books.filter(b=>b.status==='unread').length,
+  };
+
+  app.innerHTML = `
+    <header class="top">
+      <div class="brand">
+        <div class="eyebrow">Personal Archive</div>
+        <h1>서가</h1>
+        <div class="sub">나의 책, 나의 기록</div>
+      </div>
+      <div class="stat-rail">
+        <div class="stat"><div class="n">${stats.total}</div><div class="l">전체</div></div>
+        <div class="stat"><div class="n">${stats.reading}</div><div class="l">읽는 중</div></div>
+        <div class="stat"><div class="n">${stats.read}</div><div class="l">다 읽음</div></div>
+        <div class="stat"><div class="n">${stats.unread}</div><div class="l">소장중</div></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="tabs" id="tabs">
+        ${tabBtn('all','전체')}
+        ${tabBtn('reading','읽는 중')}
+        ${tabBtn('read','다 읽음')}
+        ${tabBtn('unread','소장중')}
+      </div>
+      <div class="right-controls">
+        <input class="search" id="searchInput" type="text" placeholder="책 제목 검색…" value="${escapeAttr(searchQuery)}">
+        <div class="viewtoggle">
+          <button data-v="shelf" class="${currentView==='shelf'?'active':''}">서가</button>
+          <button data-v="calendar" class="${currentView==='calendar'?'active':''}">캘린더</button>
+        </div>
+        <button class="btn-add" id="addBtn">+ 책 추가</button>
+        <button class="btn small" id="settingsBtn" title="구글 시트 연결 설정">⚙</button>
+      </div>
+    </div>
+
+    <div id="mainArea"></div>
+  `;
+
+  document.getElementById('tabs').addEventListener('click', e=>{
+    const t = e.target.closest('.tab'); if(!t) return;
+    currentTab = t.dataset.tab; render();
+  });
+  document.getElementById('searchInput').addEventListener('input', e=>{
+    searchQuery = e.target.value; renderMain();
+  });
+  document.querySelectorAll('.viewtoggle button').forEach(b=>{
+    b.addEventListener('click', ()=>{ currentView=b.dataset.v; render(); });
+  });
+  document.getElementById('addBtn').addEventListener('click', openAddModal);
+  document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+
+  renderMain();
+}
+
+function tabBtn(key,label){
+  return `<div class="tab ${currentTab===key?'active':''}" data-tab="${key}">${label}</div>`;
+}
+
+function escapeAttr(s){
+  return String(s==null?'':s).replace(/"/g,'&quot;');
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function filteredBooks(){
+  let list = books;
+  if(currentTab !== 'all') list = list.filter(b=>b.status===currentTab);
+  if(searchQuery.trim()){
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(b=>String(b.title??'').toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function renderMain(){
+  const mainArea = document.getElementById('mainArea');
+  // Belt-and-suspenders: renderShelfView/renderCalendarView should no longer
+  // throw for bad data (see safeBookCard/normalizeBook above), but if
+  // something unexpected still does, show a recoverable message instead of
+  // silently leaving mainArea blank.
+  try{
+    if(currentView === 'shelf'){
+      mainArea.innerHTML = renderShelfView();
+      attachBookClicks();
+    } else {
+      mainArea.innerHTML = renderCalendarView();
+      attachCalendarHandlers();
+    }
+  }catch(e){
+    console.error('화면을 그리는 중 오류가 발생했습니다:', e);
+    mainArea.innerHTML = `<div class="empty-shelf" style="padding:30px 4px;">표시하는 중 문제가 발생했습니다. 콘솔에 자세한 오류가 기록되었습니다.</div>`;
+  }
+}
+
+function renderShelfView(){
+  const list = filteredBooks();
+  if(currentTab === 'all' && !searchQuery.trim()){
+    const groups = [
+      {key:'reading', label:'읽는 중'},
+      {key:'read', label:'다 읽은 책'},
+      {key:'unread', label:'소장중 (읽을 책)'},
+    ];
+    return groups.map(g=>{
+      const items = books.filter(b=>b.status===g.key);
+      return `
+        <div class="shelf-section">
+          <div class="shelf-title">${g.label} <span class="count">(${items.length})</span></div>
+          <div class="shelf">
+            ${items.length ? items.map(safeBookCard).join('') : `<div class="empty-shelf">아직 책이 없습니다.</div>`}
+          </div>
+        </div>`;
+    }).join('');
+  }
+  return `
+    <div class="shelf-section">
+      <div class="shelf-title">결과 <span class="count">(${list.length})</span></div>
+      <div class="shelf">
+        ${list.length ? list.map(safeBookCard).join('') : `<div class="empty-shelf">해당하는 책이 없습니다.</div>`}
+      </div>
+    </div>`;
+}
+
+function bookCard(b){
+  const color = COLOR_PALETTE[b.colorIndex % COLOR_PALETTE.length];
+  let progressHtml = '';
+  if(b.status==='reading' && b.pageCount){
+    const pct = Math.max(0, Math.min(100, Math.round((b.currentPage||0)/b.pageCount*100)));
+    progressHtml = `<div class="progress-bar"><i style="width:${pct}%"></i></div>`;
+  }
+  const badge = b.status==='reading' ? '<div class="badge reading"></div>' : (b.status==='read' ? '<div class="badge read"></div>' : '');
+  return `
+    <div class="book" data-id="${b.id}">
+      <div class="cover" style="background:${b.hasCover ? '#222' : color}" data-cover-id="${b.id}">
+        ${badge}
+        ${b.hasCover ? '' : `<div class="spine-title">${escapeHtml(b.title)}</div>`}
+      </div>
+      <div class="cap"><span class="t">${escapeHtml(truncate(b.title,16))}</span></div>
+      ${progressHtml}
+    </div>
+  `;
+}
+
+function truncate(s,n){ s=String(s==null?'':s); return s.length>n ? s.slice(0,n)+'…' : s; }
+
+// Renders one book card, but never lets a single malformed row take the whole
+// shelf down with it — log it and skip it instead of throwing mid-.map().
+function safeBookCard(b){
+  try{ return bookCard(b); }
+  catch(e){ console.error('책 카드 렌더링 실패, 건너뜁니다:', b, e); return ''; }
+}
+
+function attachBookClicks(){
+  document.querySelectorAll('.book').forEach(el=>{
+    el.addEventListener('click', ()=> openDetailModal(el.dataset.id));
+  });
+  attachCoverLazyLoad();
+}
+
+/* ---------------- cover lazy-loading (viewport-aware + concurrency-limited) ----------------
+   iOS Safari / mobile networks were failing to load most cover images because the old code
+   fired one GET request per book with a cover *all at once* on render. With a few hundred
+   books that's a burst of hundreds of simultaneous requests, which blows past both the
+   Apps Script backend's concurrent-execution limit and the browser's per-host connection
+   limit — the failures were silent because getCover() swallows errors and just returns null.
+   This version only requests covers that are actually scrolled into view and runs at most a
+   few requests at a time.
+
+   That alone wasn't quite enough: when a big section (e.g. "다 읽음", which tends to be the
+   largest shelf) scrolls into view, a whole batch of covers becomes visible almost at once.
+   The old code only retried a failed request ONCE, and — worse — a book with hasCover=true
+   always rendered a plain dark box with no fallback text while waiting, so any request that
+   ultimately failed just stayed a blank/invisible box forever with no way to recover short of
+   reloading the whole page. This version retries with backoff, and — if it still fails after
+   all retries — shows the normal color+title fallback (same as a book with no cover) with a
+   small tap-to-retry affordance, instead of leaving an invisible box. */
+const COVER_CONCURRENCY = 3;
+const COVER_MAX_RETRIES = 4;
+let coverQueue = [];
+let coverActive = 0;
+let coverObserver = null;
+
+function attachCoverLazyLoad(){
+  coverQueue = [];
+  coverActive = 0;
+  if(coverObserver) coverObserver.disconnect();
+
+  const targets = Array.from(document.querySelectorAll('[data-cover-id]'));
+  if(!targets.length) return;
+
+  const enqueue = (el)=>{
+    if(el.dataset.coverLoaded) return;
+    el.dataset.coverLoaded = '1';
+    const id = el.dataset.coverId;
+    const b = books.find(x=>x.id===id);
+    if(!b || !b.hasCover) return;
+    coverQueue.push({ el, id, b, tries:0 });
+    pumpCoverQueue();
+  };
+
+  if('IntersectionObserver' in window){
+    coverObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          enqueue(entry.target);
+          coverObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin:'500px 0px', threshold:0.01 });
+    targets.forEach(el=>coverObserver.observe(el));
+  } else {
+    targets.forEach(enqueue);
+  }
+}
+
+function pumpCoverQueue(){
+  while(coverActive < COVER_CONCURRENCY && coverQueue.length){
+    const job = coverQueue.shift();
+    coverActive++;
+    runCoverJob(job);
+  }
+}
+
+function coverRetryDelay(tries){
+  // exponential backoff with jitter: ~500ms, 1s, 2s, 4s (capped)
+  const base = Math.min(500 * Math.pow(2, tries), 4000);
+  return base + Math.random()*300;
+}
+
+async function runCoverJob(job){
+  try{
+    const src = await getCover(job.id);
+    if(src){
+      applyCoverImg(job.el, job.b, src);
+    } else if(job.tries < COVER_MAX_RETRIES && document.body.contains(job.el)){
+      job.tries++;
+      setTimeout(()=>{ coverQueue.push(job); pumpCoverQueue(); }, coverRetryDelay(job.tries));
+    } else if(document.body.contains(job.el)){
+      applyCoverFailed(job);
+    }
+  }catch(e){
+    if(job.tries < COVER_MAX_RETRIES && document.body.contains(job.el)){
+      job.tries++;
+      setTimeout(()=>{ coverQueue.push(job); pumpCoverQueue(); }, coverRetryDelay(job.tries));
+    } else if(document.body.contains(job.el)){
+      applyCoverFailed(job);
+    }
+  }finally{
+    coverActive--;
+    pumpCoverQueue();
+  }
+}
+
+function applyCoverImg(el, b, src){
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.src = src;
+  el.innerHTML = '';
+  el.appendChild(img);
+  const badge = b.status==='reading' ? '<div class="badge reading"></div>' : (b.status==='read' ? '<div class="badge read"></div>' : '');
+  el.insertAdjacentHTML('beforeend', badge);
+}
+
+function applyCoverFailed(job){
+  // All retries exhausted — show the normal title-on-color fallback instead of an invisible
+  // blank box, and let the user tap it to try loading the real cover again.
+  const el = job.el, b = job.b;
+  const color = COLOR_PALETTE[b.colorIndex % COLOR_PALETTE.length];
+  el.style.background = color;
+  el.innerHTML = `<div class="spine-title">${escapeHtml(b.title)}</div>`;
+  const badge = b.status==='reading' ? '<div class="badge reading"></div>' : (b.status==='read' ? '<div class="badge read"></div>' : '');
+  el.insertAdjacentHTML('beforeend', badge);
+  el.title = '표지 이미지를 불러오지 못했습니다. 눌러서 다시 시도';
+  el.dataset.coverRetry = '1';
+}
+
+function attachCoverRetryTaps(){
+  // Delegate on the main area so a single listener survives re-renders of the book grid.
+  if(window.__coverRetryTapBound) return;
+  window.__coverRetryTapBound = true;
+  document.addEventListener('click', (e)=>{
+    const el = e.target.closest('[data-cover-retry]');
+    if(!el) return;
+    e.stopPropagation();
+    delete el.dataset.coverRetry;
+    delete el.dataset.coverLoaded;
+    delete coverCache[el.dataset.coverId];
+    el.dataset.coverLoaded = '1';
+    const id = el.dataset.coverId;
+    const b = books.find(x=>x.id===id);
+    if(!b || !b.hasCover) return;
+    coverQueue.push({ el, id, b, tries:0 });
+    coverActive = Math.max(0, coverActive);
+    pumpCoverQueue();
+  }, true);
+}
+attachCoverRetryTaps();
+
+/* ---------------- calendar view ---------------- */
+
+function renderCalendarView(){
+  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  const first = new Date(calYear, calMonth, 1);
+  const startWeekday = first.getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const todayS = todayStr();
+
+  const readBooks = books.filter(b=>b.startDate && b.endDate);
+
+  let cells = '';
+  for(let i=0;i<startWeekday;i++){ cells += `<div class="cal-cell pad"></div>`; }
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayBooks = readBooks.filter(b=> dateStr >= b.startDate && dateStr <= b.endDate);
+    const chips = dayBooks.slice(0,3).map(b=>{
+      const color = COLOR_PALETTE[b.colorIndex % COLOR_PALETTE.length];
+      const isStart = dateStr === b.startDate;
+      return `<div class="cal-chip ${isStart?'start':''}" style="background:${color}" data-id="${b.id}" title="${escapeAttr(b.title)}">${escapeHtml(truncate(b.title,8))}</div>`;
+    }).join('');
+    const more = dayBooks.length>3 ? `<div class="cal-more">+${dayBooks.length-3}</div>` : '';
+    cells += `<div class="cal-cell ${dateStr===todayS?'today':''}">
+      <div class="cal-daynum">${d}</div>
+      ${chips}${more}
+    </div>`;
+  }
+
+  const dows = ['일','월','화','수','목','금','토'];
+
+  return `
+    <div class="cal-wrap">
+      <div class="cal-nav">
+        <button id="calPrev">‹</button>
+        <div class="label">${calYear}년 ${monthNames[calMonth]}</div>
+        <button id="calNext">›</button>
+      </div>
+      <div class="cal-grid">
+        ${dows.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+        ${cells}
+      </div>
+      ${readBooks.length===0 ? '<div class="cal-empty-note">시작일과 완료일이 기록된 책이 아직 없어요. 책을 읽고 나면 캘린더에 자동으로 표시됩니다.</div>':''}
+    </div>
+  `;
+}
+
+function attachCalendarHandlers(){
+  const prev = document.getElementById('calPrev');
+  const next = document.getElementById('calNext');
+  if(prev) prev.addEventListener('click', ()=>{
+    calMonth--; if(calMonth<0){calMonth=11; calYear--;} renderMain();
+  });
+  if(next) next.addEventListener('click', ()=>{
+    calMonth++; if(calMonth>11){calMonth=0; calYear++;} renderMain();
+  });
+  document.querySelectorAll('.cal-chip').forEach(el=>{
+    el.addEventListener('click', ()=>openDetailModal(el.dataset.id));
+  });
+}
+
+/* ---------------- Add modal ---------------- */
+
+function openAddModal(){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-head">
+        <h2>책 추가</h2>
+        <button class="modal-close" id="closeAdd">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>제목 *</label>
+          <input type="text" id="newTitle" placeholder="책 제목을 입력하세요">
+        </div>
+        <div class="field">
+          <label>전체 페이지 수 (선택)</label>
+          <input type="number" id="newPages" min="1" placeholder="예: 320">
+        </div>
+        <div class="field">
+          <label>표지 이미지 (선택)</label>
+          <input type="file" id="newCover" accept="image/*" style="display:none">
+          <label for="newCover" class="file-btn" id="newCoverLabel">이미지 선택 — 선택하지 않으면 랜덤 단색 표지가 생성됩니다</label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="saveNewBook">추가하기</button>
+          <button class="btn" id="cancelAdd">취소</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  let coverData = null;
+  document.getElementById('newCover').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    coverData = await fileToCompressedDataUrl(file);
+    document.getElementById('newCoverLabel').textContent = '✓ ' + file.name;
+  });
+
+  const close = ()=> overlay.remove();
+  document.getElementById('closeAdd').addEventListener('click', close);
+  document.getElementById('cancelAdd').addEventListener('click', close);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+
+  document.getElementById('saveNewBook').addEventListener('click', async ()=>{
+    const title = document.getElementById('newTitle').value.trim();
+    if(!title){ toast('제목을 입력해주세요'); return; }
+    const pages = parseInt(document.getElementById('newPages').value) || null;
+    const id = newId();
+    const nb = {
+      id, num: books.length ? Math.max(...books.map(b=>b.num))+1 : 1,
+      title, status:'unread', startDate:'', endDate:'', review:'',
+      pageCount: pages, currentPage:0,
+      colorIndex: Math.floor(Math.random()*COLOR_PALETTE.length),
+      hasCover: !!coverData
+    };
+    books.unshift(nb);
+    try{
+      if(coverData){ await saveCover(id, coverData); coverCache[id]=coverData; }
+      await saveBooks();
+      close();
+      render();
+      toast('책을 추가했습니다');
+    }catch(err){
+      console.error(err);
+      books = books.filter(x=>x.id!==id);
+      toast('구글 시트 저장에 실패했습니다. 연결을 확인해주세요.');
+    }
+  });
+}
+
+function fileToCompressedDataUrl(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxW = 320;
+        const scale = Math.min(1, maxW/img.width);
+        const w = Math.round(img.width*scale);
+        const h = Math.round(img.height*scale);
+        const canvas = document.createElement('canvas');
+        canvas.width=w; canvas.height=h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',0.82));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------------- Detail modal ---------------- */
+
+async function openDetailModal(id){
+  const b = books.find(x=>x.id===id);
+  if(!b) return;
+  const color = COLOR_PALETTE[b.colorIndex % COLOR_PALETTE.length];
+  const cover = b.hasCover ? await getCover(id) : null;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-head">
+        <h2>${escapeHtml(b.title)}</h2>
+        <button class="modal-close" id="closeDetail">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-top">
+          <div class="detail-cover" id="detailCoverWrap" style="background:${cover?'#222':color}">
+            ${cover ? `<img src="${cover}">` : `<div class="spine-title">${escapeHtml(b.title)}</div>`}
+          </div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+            <span class="status-pill ${b.status}">${statusLabel(b.status)}</span>
+            <input type="file" id="detailCover" accept="image/*" style="display:none">
+            <label for="detailCover" class="file-btn">${cover ? '표지 이미지 변경' : '표지 이미지 업로드'}</label>
+            ${b.pageCount ? `
+              <div class="progress-row" style="margin-top:6px;">
+                <div class="progress-track"><i style="width:${Math.min(100,Math.round((b.currentPage||0)/b.pageCount*100))}%"></i></div>
+                <div class="progress-num">${b.currentPage||0}/${b.pageCount}p</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        ${b.status==='reading' ? `
+        <div class="field">
+          <label>읽은 페이지 (진행도)</label>
+          <input type="number" id="curPageInput" min="0" ${b.pageCount?`max="${b.pageCount}"`:''} value="${b.currentPage||0}" placeholder="${b.pageCount?'전체 '+b.pageCount+'p 중':'페이지 수를 입력하려면 수정하기에서 등록하세요'}">
+        </div>` : ''}
+
+        <div class="row2">
+          <div class="field">
+            <label>시작일</label>
+            <input type="date" id="startDate" value="${b.startDate||''}">
+          </div>
+          <div class="field">
+            <label>완료일</label>
+            <input type="date" id="endDate" value="${b.endDate||''}" ${b.status==='read'?'':''}>
+          </div>
+        </div>
+
+        ${b.status==='read' && b.startDate && b.endDate ? `
+          <div class="duration-note">📖 ${daysBetween(b.startDate,b.endDate)}일에 걸쳐 읽었습니다.</div>
+        ` : ''}
+
+        <div class="field">
+          <label>전체 페이지 수</label>
+          <input type="number" id="pageCountInput" min="1" value="${b.pageCount||''}" placeholder="선택 입력">
+        </div>
+
+        <div class="field">
+          <label>감상평</label>
+          <textarea id="reviewInput" placeholder="이 책에 대한 생각을 기록해보세요…">${escapeHtml(b.review||'')}</textarea>
+        </div>
+
+        <div class="modal-actions">
+          ${statusActionButtons(b)}
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary small" id="saveDetail">변경사항 저장</button>
+          <button class="btn danger small" id="deleteBook">삭제</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  let newCoverData = null;
+  const coverInput = document.getElementById('detailCover');
+  coverInput.addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    newCoverData = await fileToCompressedDataUrl(file);
+    const wrap = document.getElementById('detailCoverWrap');
+    wrap.style.background = '#222';
+    wrap.innerHTML = `<img src="${newCoverData}">`;
+  });
+
+  const close = ()=> overlay.remove();
+  document.getElementById('closeDetail').addEventListener('click', close);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+
+  overlay.querySelectorAll('[data-action]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const action = btn.dataset.action;
+      if(action==='start-reading'){
+        b.status='reading';
+        b.startDate = b.startDate || todayStr();
+      } else if(action==='finish-reading'){
+        b.status='read';
+        b.endDate = b.endDate || todayStr();
+        if(!b.startDate) b.startDate = b.endDate;
+      } else if(action==='back-to-unread'){
+        b.status='unread';
+      }
+      try{
+        await saveBooks();
+        close();
+        render();
+        toast('상태를 업데이트했습니다');
+      }catch(err){
+        console.error(err);
+        toast('저장에 실패했습니다. 연결을 확인해주세요.');
+      }
+    });
+  });
+
+  document.getElementById('saveDetail').addEventListener('click', async ()=>{
+    b.startDate = document.getElementById('startDate').value || '';
+    b.endDate = document.getElementById('endDate').value || '';
+    const pc = parseInt(document.getElementById('pageCountInput').value);
+    b.pageCount = pc || null;
+    const curInput = document.getElementById('curPageInput');
+    if(curInput){
+      let cp = parseInt(curInput.value) || 0;
+      if(b.pageCount) cp = Math.min(cp, b.pageCount);
+      b.currentPage = cp;
+    }
+    b.review = document.getElementById('reviewInput').value;
+    try{
+      if(newCoverData){
+        b.hasCover = true;
+        await saveCover(b.id, newCoverData);
+        coverCache[b.id] = newCoverData;
+      }
+      await saveBooks();
+      close();
+      render();
+      toast('저장했습니다');
+    }catch(err){
+      console.error(err);
+      toast('저장에 실패했습니다. 연결을 확인해주세요.');
+    }
+  });
+
+  document.getElementById('deleteBook').addEventListener('click', async ()=>{
+    if(!confirm(`"${b.title}"을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
+    const backup = books;
+    books = books.filter(x=>x.id!==b.id);
+    try{
+      if(b.hasCover) await deleteCoverRemote(b.id);
+      delete coverCache[b.id];
+      await saveBooks();
+      close();
+      render();
+      toast('삭제했습니다');
+    }catch(err){
+      console.error(err);
+      books = backup;
+      toast('삭제에 실패했습니다. 연결을 확인해주세요.');
+    }
+  });
+}
+
+function statusLabel(s){
+  return s==='unread' ? '소장중 · 읽지 않음' : s==='reading' ? '읽는 중' : '다 읽음';
+}
+
+function statusActionButtons(b){
+  if(b.status==='unread'){
+    return `<button class="btn primary small" data-action="start-reading">읽기 시작</button>`;
+  }
+  if(b.status==='reading'){
+    return `<button class="btn primary small" data-action="finish-reading">다 읽음으로 표시</button>
+            <button class="btn small" data-action="back-to-unread">읽기 취소</button>`;
+  }
+  return `<button class="btn small" data-action="back-to-unread">다시 읽는 중으로</button>`;
+}
+
+/* ---------------- settings modal ---------------- */
+
+function openSettingsModal(){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-head">
+        <h2>구글 시트 연결 설정</h2>
+        <button class="modal-close" id="closeSettings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Apps Script 웹 앱 URL</label>
+          <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeAttr(API_URL)}">
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" id="saveApiUrl">저장하고 다시 불러오기</button>
+          <button class="btn" id="cancelSettings">취소</button>
+        </div>
+        <div style="border-top:1px solid var(--rail); margin-top:6px; padding-top:16px;">
+          <label style="display:block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em; color:var(--parchment-dim); text-transform:uppercase; margin-bottom:8px;">초기 책 목록</label>
+          <div style="font-size:13px; color:var(--parchment-dim); margin-bottom:10px; line-height:1.5;">
+            처음에 요청하신 340권 목록 중 시트에 빠진 책이 있다면 채워넣습니다. 이미 있는 책(제목 기준)은 건드리지 않아요.
+          </div>
+          <button class="btn small" id="reseedBtn">초기 목록 340권 다시 채워넣기</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  const close = ()=> overlay.remove();
+  document.getElementById('closeSettings').addEventListener('click', close);
+  document.getElementById('cancelSettings').addEventListener('click', close);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+  document.getElementById('saveApiUrl').addEventListener('click', ()=>{
+    const url = document.getElementById('apiUrlInput').value.trim();
+    if(!url){ toast('URL을 입력해주세요'); return; }
+    setApiUrl(url);
+    close();
+    boot();
+  });
+  document.getElementById('reseedBtn').addEventListener('click', async ()=>{
+    const btn = document.getElementById('reseedBtn');
+    btn.textContent = '채워넣는 중…';
+    btn.disabled = true;
+    try{
+      const added = await seedMissingBooks();
+      close();
+      render();
+      toast(added>0 ? `${added}권을 새로 채워넣었습니다` : '빠진 책이 없습니다 (이미 모두 있음)');
+    }catch(err){
+      console.error(err);
+      toast('실패했습니다: ' + err.message);
+      btn.textContent = '초기 목록 340권 다시 채워넣기';
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---------------- setup / connection screen ---------------- */
+
+function renderSetupScreen(errorMsg){
+  app.innerHTML = `
+    <div style="max-width:560px; margin:60px auto; text-align:center;">
+      <div class="eyebrow" style="font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.24em; color:var(--brass); text-transform:uppercase;">Personal Archive</div>
+      <h1 style="font-family:'Fraunces',serif; font-size:36px; margin:8px 0 6px;">서가</h1>
+      <p style="color:var(--parchment-dim); font-size:14px; line-height:1.6; margin-bottom:26px;">
+        이 앱은 구글 시트에 독서 기록을 저장해요.<br>
+        미리 배포한 Apps Script 웹 앱 URL을 입력하면 연결됩니다.
+      </p>
+      ${errorMsg ? `<div class="duration-note" style="border-color:rgba(178,86,79,.4); color:var(--rose); background:rgba(178,86,79,.1); margin-bottom:18px;">${escapeHtml(errorMsg)}</div>` : ''}
+      <div class="field" style="text-align:left;">
+        <label>Apps Script 웹 앱 URL</label>
+        <input type="text" id="setupUrlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeAttr(API_URL)}">
+      </div>
+      <button class="btn primary" id="setupConnectBtn" style="margin-top:14px;">연결하기</button>
+    </div>
+  `;
+  document.getElementById('setupConnectBtn').addEventListener('click', ()=>{
+    const url = document.getElementById('setupUrlInput').value.trim();
+    if(!url){ toast('URL을 입력해주세요'); return; }
+    setApiUrl(url);
+    boot();
+  });
+}
+
+/* ---------------- init ---------------- */
+
+async function boot(){
+  if(!API_URL){
+    renderSetupScreen();
+    return;
+  }
+  app.innerHTML = `<div class="loading-note">구글 시트에서 서가를 불러오는 중…</div>`;
+  try{
+    await loadBooks();
+  }catch(e){
+    console.error(e);
+    renderSetupScreen('연결에 실패했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+    return;
+  }
+  render();
+}
+
+boot();
+</script>
+</body>
+</html>
